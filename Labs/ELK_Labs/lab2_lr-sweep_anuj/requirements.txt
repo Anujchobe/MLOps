@@ -1,0 +1,6 @@
+# Training sweep
+scikit-learn==1.9.1
+numpy==2.5.5
+
+# Only needed for screenshot.py (headless dashboard screenshots)
+websocket-client==1.9.2
