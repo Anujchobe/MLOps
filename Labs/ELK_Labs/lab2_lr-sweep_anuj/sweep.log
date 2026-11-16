@@ -1,0 +1,19 @@
+2026-11-15 22:12:40,401 - INFO - event=sweep_start dataset=diabetes n_train=331 n_test=111 n_features=10
+2026-11-15 22:12:40,405 - INFO - event=run_complete run_id=1 model=ols alpha=0.0 rmse=54.4331 mae=41.8684 r2=0.5028 fit_ms=1.177 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:40,913 - INFO - event=run_complete run_id=2 model=ridge alpha=0.001 rmse=54.4329 mae=41.8682 r2=0.5028 fit_ms=3.744 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:41,422 - INFO - event=run_complete run_id=3 model=ridge alpha=0.01 rmse=54.4312 mae=41.8668 r2=0.5029 fit_ms=3.388 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:41,931 - INFO - event=run_complete run_id=4 model=ridge alpha=0.1 rmse=54.4154 mae=41.8528 r2=0.5032 fit_ms=3.360 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:42,439 - INFO - event=run_complete run_id=5 model=ridge alpha=1.0 rmse=54.3205 mae=41.7738 r2=0.5049 fit_ms=3.295 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:42,948 - INFO - event=run_complete run_id=6 model=ridge alpha=10.0 rmse=54.1140 mae=41.7170 r2=0.5086 fit_ms=3.343 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:43,457 - INFO - event=run_complete run_id=7 model=lasso alpha=0.001 rmse=54.4315 mae=41.8668 r2=0.5029 fit_ms=6.320 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:43,968 - INFO - event=run_complete run_id=8 model=lasso alpha=0.01 rmse=54.4182 mae=41.8528 r2=0.5031 fit_ms=6.056 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:44,477 - INFO - event=run_complete run_id=9 model=lasso alpha=0.1 rmse=54.3182 mae=41.7718 r2=0.5049 fit_ms=4.226 nonzero_coefs=9 intercept=152.4290
+2026-11-15 22:12:44,985 - INFO - event=run_complete run_id=10 model=lasso alpha=1.0 rmse=54.1126 mae=41.6268 r2=0.5087 fit_ms=2.777 nonzero_coefs=8 intercept=152.4290
+2026-11-15 22:12:45,493 - INFO - event=run_complete run_id=11 model=lasso alpha=10.0 rmse=56.0390 mae=45.4161 r2=0.4731 fit_ms=2.722 nonzero_coefs=4 intercept=152.4290
+2026-11-15 22:12:46,002 - INFO - event=run_complete run_id=12 model=elasticnet alpha=0.001 rmse=54.4043 mae=41.8424 r2=0.5034 fit_ms=6.091 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:46,512 - INFO - event=run_complete run_id=13 model=elasticnet alpha=0.01 rmse=54.2836 mae=41.7693 r2=0.5056 fit_ms=4.959 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:47,020 - INFO - event=run_complete run_id=14 model=elasticnet alpha=0.1 rmse=54.0097 mae=41.6904 r2=0.5105 fit_ms=3.034 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:47,529 - INFO - event=run_complete run_id=15 model=elasticnet alpha=1.0 rmse=54.2346 mae=43.3981 r2=0.5065 fit_ms=2.761 nonzero_coefs=10 intercept=152.4290
+2026-11-15 22:12:48,037 - INFO - event=run_complete run_id=16 model=elasticnet alpha=10.0 rmse=66.2265 mae=56.3003 r2=0.2641 fit_ms=2.766 nonzero_coefs=9 intercept=152.4290
+2026-11-15 22:12:48,037 - WARNING - event=low_r2 run_id=16 model=elasticnet alpha=10.0 r2=0.2641
+2026-11-15 22:12:48,537 - INFO - event=sweep_end total_runs=16
