@@ -1,87 +1,117 @@
-[![pages-build-deployment](https://github.com/raminmohammadi/MLOps/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/raminmohammadi/MLOps/actions/workflows/pages/pages-build-deployment)
+# Lab 3 (ELK): model comparison and drift monitoring
 
-# DADS 7305 - MLOps
+I built this on the course ELK lab ([tutorial video](https://youtu.be/sBqWEH5VKJY)). The base lab trains one linear model, writes plain-text logs, and ships them to Elasticsearch through Logstash. I changed the dataset, the modelling, the log format and the dashboard.
 
-## Overview
+![Kibana dashboard](dashboard.png)
 
-Welcome to the MLOps Repository! This repository is dedicated to sharing reading contents, labs and exercises for the MLOps (Machine Learning Operations) course at Northeastern University. The primary goal of this repository is to provide a centralized platform for students, instructors, and anyone interested in MLOps to access and collaborate on course-related materials. You can learn more on Machine learning topics by watching my videos on [Youtube](https://www.youtube.com/channel/UCCGbsdfmgmhMLs-tjOtOp0Q) or visit my [Website](https://www.mlwithramin.com/). 
+## What I changed
 
-## Table of Contents
+| | Base lab | My version |
+|---|---|---|
+| Dataset | Course example | I use scikit-learn's breast-cancer data (569 samples, 30 features, binary) with an 80/20 stratified split |
+| Model | One linear regression model | I compare scaled logistic regression, random forest and histogram gradient boosting with 5-fold stratified CV, pick the best by mean F1, and score it once on a held-out test set |
+| Logs | Plain text, parsed with grok | I write one JSON object per line, so metrics arrive in Elasticsearch as numeric fields |
+| Monitoring | None | I simulate serving: the chosen model scores 11 batches with increasing Gaussian noise, and I log a WARNING whenever accuracy drops below 0.85 |
+| Dashboard | Discover only | I built a 5-panel Kibana dashboard and exported it as `dashboard.ndjson` |
 
-- [Introduction](#introduction)
-- [Course Description](#course-description)
-- [Lab Content](#lab-content)
-- [Getting Started](#getting-started)
-- [Contributing](#contributing)
-- [License](#license)
+## Pipeline
 
-## Introduction
+```
+train_model.py -> logs/training.jsonl -> Logstash -> Elasticsearch (index: lab3-training) -> Kibana
+```
 
-MLOps is an emerging discipline that focuses on the collaboration and communication of both data scientists and IT professionals while automating and streamlining the machine learning lifecycle. It bridges the gap between machine learning development and production deployment, ensuring that machine learning models are scalable, reproducible, and maintainable. This repository serves as a resource hub for students and instructors of Northeastern University's MLOps course.
+- **Logstash:** I read the file with the `json` codec, set `@timestamp` from the script's own `ts` field (so each event carries the time it happened, not the time Logstash read it), and write to `lab3-training`.
+- **Idempotent ingest:** I set each document's id to `run_id-seq`. When Logstash re-reads the file (on a restart, since `sincedb_path => /dev/null`), it overwrites documents instead of duplicating them.
+- **Reproducibility:** I seed every random step with `SEED = 42`, so reruns give identical metrics. Training times vary by machine.
 
-## Course Description
+## Setup (macOS, Apple Silicon, Elastic Stack 9.5.7)
 
-The MLOps course at Northeastern University is designed to provide students with a comprehensive understanding of the MLOps field. Throughout the course, students will learn how to:
+I run ELK from extracted tarballs in `~/elk`, outside the repo. I downloaded them with `curl` rather than a browser so macOS doesn't quarantine the bundled Java.
 
-- Build end-to-end machine learning pipelines
-- Deploy machine learning models to production
-- Monitor and maintain ML systems
-- Implement CI/CD/CM/CT (Continuous Integration/Continuous Deployment/Continuous Monitoring/Continuous Training) for ML
-- Containerize and orchestrate ML workloads
-- Handle data drift and model retraining
-- **Apply LLMOps practices to large language models (LLMs), including evaluation, alignment, monitoring, deployment, and lifecycle management**
+```bash
+mkdir -p ~/elk && cd ~/elk
+VERSION=9.5.7
+for p in elasticsearch kibana logstash; do
+  curl -O https://artifacts.elastic.co/downloads/$p/$p-$VERSION-darwin-aarch64.tar.gz
+done
+for f in *.tar.gz; do tar -xzf "$f"; done
+```
 
-This repository hosts the labs, code samples, and documentation related to these topics.
+I configure Elasticsearch **before its first start**. Otherwise 9.x switches security on and generates certificates.
 
-## Labs Content
+```bash
+cd ~/elk/elasticsearch-9.5.7
+cat >> config/elasticsearch.yml <<'YML'
+xpack.security.enabled: false
+xpack.security.enrollment.enabled: false
+xpack.ml.enabled: false
+YML
+printf -- "-Xms1g\n-Xmx1g\n" > config/jvm.options.d/heap.options   # cap heap at 1 GB
+bin/elasticsearch
+```
 
-This repository offers a series of hands-on labs designed to enhance your understanding of MLOps and LLMOps concepts. Each lab focuses on a specific aspect of the machine learning lifecycle, providing practical experience with tools and methodologies essential for deploying and managing both traditional ML models and modern LLMs in production environments.  
+Then I start Kibana in a new terminal:
 
-Students will gain hands-on experience with:
+```bash
+cd ~/elk/kibana-9.5.7
+echo 'elasticsearch.hosts: ["http://localhost:9200"]' >> config/kibana.yml
+bin/kibana            # http://localhost:5601
+```
 
-- Containerization, orchestration, and CI/CD pipelines  
-- ML model monitoring, retraining, and handling data drift  
-- **LLMOps labs for evaluation, monitoring, alignment, and responsible AI practices**  
-- Deployment strategies for large language models at scale  
+I didn't install Java separately, because Elasticsearch and Logstash bundle their own JDK. I disabled security because the stack runs only on my laptop.
 
-Each lab is accompanied by detailed instructions and code examples to facilitate hands-on learning. It's recommended to follow the labs sequentially, as concepts build upon each other. For additional resources and support, refer to the [Reading Materials](./Labs/Reading%20Materials) section of this repository.
+## Run
 
-## Getting Started
+```bash
+cd Labs/ELK_Labs/lab3_model-compare_anuj
+python3 -m venv .venv && source .venv/bin/activate
+pip install scikit-learn numpy
+python train_model.py
 
-To get started with the labs and exercises in this repository, please follow these steps:
+# set the absolute log path in logstash.conf, then:
+~/elk/logstash-9.5.7/bin/logstash -f "$(pwd)/logstash.conf"
 
-1. Clone this repository to your local machine.
-2. Navigate to the specific lab you are interested in.
-3. Read the lab instructions and review any accompanying documentation.
-4. Follow the provided code samples and examples to complete the lab exercises.
-5. Feel free to explore, modify, and experiment with the code to deepen your understanding.
+curl "localhost:9200/lab3-training/_count?pretty"   # 33 documents per run
+```
 
-For more detailed information on each lab and prerequisites, please refer to the lab's README or documentation.
+To load my dashboard, open Kibana -> Saved objects -> Import, choose `dashboard.ndjson`, and set the time range to cover the run.
 
-## Contributing
+## Results
 
-Contributions to this repository are welcome! If you are a student or instructor and would like to contribute your own labs, improvements, or corrections, please follow these guidelines:
+**Cross-validation (5 folds, F1, mean +/- std across folds)**
 
-1. Fork this repository.
-2. Create a branch for your changes.
-3. Make your changes and commit them with clear, concise messages.
-4. Test your changes to ensure they work as expected.
-5. Submit a pull request to the main repository.
+| Model | CV F1 | Avg train time per fold* |
+|---|---|---|
+| Logistic regression (scaled) | **0.9826 +/- 0.0077** | 3.6 ms |
+| Random forest (300 trees) | 0.9700 +/- 0.0147 | 134 ms |
+| Histogram gradient boosting | 0.9703 +/- 0.0124 | 326 ms |
 
-Your contributions will help improve the overall quality of the labs and benefit the entire MLOps community.
+\*I measured these on my Apple Silicon MacBook Pro; times vary by machine.
 
-## Reference:
-The reading materials of this repo was collected from Coursera under the Creative Commons License.
+**Held-out test set:** logistic regression scored F1 0.9861.
 
-## License
-This repository is licensed under the MIT License. For more details, please refer to the LICENSE file.
+**Serving simulation (noise in units of each feature's training std)**
 
-**NEU-Specific Restriction:**  
-While the MIT License applies generally, the use, reproduction, or distribution of this content for the same or similar courses **within Northeastern University (NEU)** is **strictly prohibited** without prior written permission.
+| Noise | 0.0 | 0.4 | 0.8 | 1.2 | 1.6 | 2.0 |
+|---|---|---|---|---|---|---|
+| Accuracy | 0.9825 | 0.9649 | 0.9035 | 0.9211 | 0.8246 | 0.7895 |
 
-## 🌟 Star History
+Batches 7-10 (noise >= 1.4) fell below 0.85, and the script logged a WARNING for each one (4 in total).
 
-[![Star History Chart](https://api.star-history.com/svg?repos=raminmohammadi/MLOps&type=Date)](https://star-history.com/#raminmohammadi/MLOps&Date)
+## Findings
 
-## Contributors
-[![MLOPs contributors](https://contrib.rocks/image?repo=raminmohammadi/MLOps)](https://github.com/raminmohammadi/MLOps/graphs/contributors)
+1. **The simplest model won.** On this small, nearly linearly separable dataset, scaled logistic regression beat both tree ensembles on F1, varied least between folds, and trained about 90x faster than gradient boosting.
+2. **Confidence didn't reveal the drift.** As I raised the noise, accuracy fell from 0.98 to 0.79 while mean prediction confidence stayed around 0.95. The noise spreads out the standardized inputs, which pushes the logistic-regression scores further from the decision boundary and makes the predicted probabilities more extreme. If I monitored confidence alone, without labels, I would miss this drift entirely. To catch it, I'd need input-distribution checks (feature statistics compared against the training data) or delayed ground-truth labels.
+3. **Structured logs made the dashboard possible.** With plain-text logs, the metrics sit inside a message string. With JSON, Kibana gets typed numeric fields it can average, chart and alert on.
+
+## Problems I found in the base lab's instructions
+
+- The base `logstash.conf` applies `codec => "json"` to plain-text logs, so Logstash tags every event with `_jsonparsefailure`. My logs really are JSON, so the codec now fits.
+- Its grok pattern captures into `message`, a field that already exists, so Logstash turns `message` into an array of the raw line plus the parsed text unless you set `overwrite => ["message"]`. Switching to structured logs removed my need for grok.
+- On Elasticsearch 8.x and 9.x, you have to put the security settings in `elasticsearch.yml` before the first start, not after.
+
+## Limitations
+
+- I used one small dataset (569 samples). The CV gaps between models are within about one standard deviation, so I treat the ranking as suggestive rather than definitive.
+- Each serving batch reuses the same 114 test rows with fresh noise, so per-batch accuracy moves in steps of about 0.009 and bounces around. The uptick at batch 6 is noise, not recovery.
+- I simulated drift with synthetic Gaussian noise, not a real distribution shift.
