@@ -1,0 +1,5 @@
+run,num_workers,global_batch,lr,train_seconds,test_accuracy,test_loss,steady_images_per_sec,scaling_efficiency
+workers_1,1,64,0.001,12.3,0.8999,0.27144,12943.1,1.0
+workers_2,2,128,0.002,29.09,0.9157,0.23709,10786.4,0.417
+workers_3,3,192,0.003,41.73,0.9133,0.23599,11238.3,0.289
+preempt_2,2,128,0.002,,0.909,0.25211,10653.9,

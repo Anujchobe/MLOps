@@ -1,0 +1,2 @@
+num_workers,global_batch,lr,epochs,steps_per_epoch,train_seconds,test_loss,test_accuracy
+1,64,0.001,8,300,12.3,0.27144,0.8999

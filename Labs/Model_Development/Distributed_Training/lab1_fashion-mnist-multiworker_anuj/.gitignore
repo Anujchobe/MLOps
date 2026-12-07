@@ -1,0 +1,7 @@
+.venv/
+runs/*/backup/
+runs/*/model.keras
+job_0.log
+runs/notebook_*/
+# the root .gitignore ignores *.log, keep the worker logs
+!runs/*/worker_*.log

@@ -1,0 +1,19 @@
+===== attempt 1, cluster ['localhost:56930', 'localhost:56931'] =====
+[worker 0] replicas in sync: 2
+WARNING:absl:At this time, the v2.11+ optimizer `tf.keras.optimizers.Adam` runs slowly on M1/M2 Macs, please use the legacy TF-Keras optimizer instead, located at `tf.keras.optimizers.legacy.Adam`.
+[worker 0] workers=2 global_batch=128 lr=0.002
+[worker 0] epoch 1: loss=0.5517 acc=0.8016 time=3.9s images/s=9791
+[worker 0] epoch 2: loss=0.3605 acc=0.8699 time=3.6s images/s=10758
+[worker 0] epoch 3: loss=0.3104 acc=0.8875 time=3.6s images/s=10795
+[worker 0] epoch 4: loss=0.2860 acc=0.8975 time=3.6s images/s=10623
+[worker 0] simulated preemption after epoch 4
+===== attempt 2, cluster ['localhost:56939', 'localhost:56940'] =====
+[worker 0] replicas in sync: 2
+WARNING:absl:At this time, the v2.11+ optimizer `tf.keras.optimizers.Adam` runs slowly on M1/M2 Macs, please use the legacy TF-Keras optimizer instead, located at `tf.keras.optimizers.legacy.Adam`.
+[worker 0] workers=2 global_batch=128 lr=0.002
+[worker 0] epoch 5: loss=0.2497 acc=0.9083 time=3.9s images/s=9856
+[worker 0] epoch 6: loss=0.2258 acc=0.9179 time=3.6s images/s=10803
+[worker 0] epoch 7: loss=0.2119 acc=0.9216 time=3.5s images/s=10867
+[worker 0] epoch 8: loss=0.1949 acc=0.9275 time=3.5s images/s=10875
+[worker 0] test loss=0.2521 test acc=0.9090 train time=14.8s
+[worker 0] done

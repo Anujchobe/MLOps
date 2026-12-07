@@ -1,0 +1,14 @@
+===== attempt 1, cluster ['localhost:56896', 'localhost:56897'] =====
+[worker 0] replicas in sync: 2
+WARNING:absl:At this time, the v2.11+ optimizer `tf.keras.optimizers.Adam` runs slowly on M1/M2 Macs, please use the legacy TF-Keras optimizer instead, located at `tf.keras.optimizers.legacy.Adam`.
+[worker 0] workers=2 global_batch=128 lr=0.002
+[worker 0] epoch 1: loss=0.5517 acc=0.8016 time=3.9s images/s=9812
+[worker 0] epoch 2: loss=0.3605 acc=0.8699 time=3.6s images/s=10744
+[worker 0] epoch 3: loss=0.3104 acc=0.8875 time=3.6s images/s=10763
+[worker 0] epoch 4: loss=0.2860 acc=0.8975 time=3.6s images/s=10667
+[worker 0] epoch 5: loss=0.2636 acc=0.9038 time=3.6s images/s=10761
+[worker 0] epoch 6: loss=0.2523 acc=0.9086 time=3.5s images/s=10826
+[worker 0] epoch 7: loss=0.2354 acc=0.9136 time=3.5s images/s=10872
+[worker 0] epoch 8: loss=0.2265 acc=0.9151 time=3.5s images/s=10871
+[worker 0] test loss=0.2371 test acc=0.9157 train time=29.1s
+[worker 0] done

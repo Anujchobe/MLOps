@@ -1,0 +1,9 @@
+tensorflow==2.22.0
+tf_keras==2.22.0
+numpy==2.4.6
+pandas==3.1.2
+matplotlib==3.11.2
+
+# only needed to run the notebook
+ipykernel==7.4.0
+nbconvert==7.17.2
